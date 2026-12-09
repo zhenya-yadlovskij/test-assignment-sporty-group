@@ -105,7 +105,7 @@ Given Alice started with "100.00" EUR and placed a winning "10.00" EUR bet at od
 And Alice has a valid quote for a different open event
 When its "30.00" EUR winning payout and a new "70.00" EUR bet on the other event are processed concurrently
 Then both operations succeed
-And Alice has "50.00" EUR
+And Alice's balance is "50.00" EUR
 And the original bet is won and the new bet is pending
 ```
 

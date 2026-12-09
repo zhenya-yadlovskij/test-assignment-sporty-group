@@ -1,0 +1,258 @@
+## 1. First-time setup — skip this whole section if `acceptance-tests/` already exists
+
+The selected acceptance stack is JavaScript/cucumber-js. The application remains Java 27/Spring Boot, with Java JUnit/Testcontainers tests. Follow `design.md`, the four capability specifications, and accepted ADR-0001 through ADR-0004 under the repository's `adr/` directory.
+
+- [ ] 1.1 Confirm `stack: javascript` in `openspec/config.yaml`, commit that selection as its own specs-zone checkpoint, and verify all planning artifacts and wording corrections are committed on `main` before scaffolding. Never combine specs-zone and code-zone edits in one commit.
+- [ ] 1.2 Test-first, establish only a bootable Java application skeleton: pin Temurin 27.0.1.1+4, Java release 27 without preview, Spring Boot 4.2.0, Maven Wrapper 3.10.2, and required web/validation/JDBC/Flyway/JUnit dependencies; verify a startup smoke test and containerized build without implicitly changing system Java. Do not implement business behavior ahead of its failing scenario.
+- [ ] 1.3 Create an independent `acceptance-tests/` Node project with pinned dependencies and lockfile, a thin World, API-flow adapters, and hooks that start isolated PostgreSQL and the application before the suite and stop them after success or failure. Keep HTTP routes, fixture SQL, and fault/clock/odds controls out of step definitions and never expose test controls as public business endpoints.
+- [ ] 1.4 Copy the canonical JavaScript reference files verbatim: `extract-gherkin.cjs`, `cucumber.cjs`, `openspec-effective-paths.cjs`, and the shared `gherkin-lintrc.json` as `.gherkin-lintrc`. Preserve their required destination names and archive exclusion behavior.
+- [ ] 1.5 Provide one-command effective acceptance execution and the source-of-truth-only regression profile; always generate HTML under `acceptance-tests/reports/`, including failed test runs. Pin and verify compatible runner dependencies rather than silently selecting a different acceptance stack.
+- [ ] 1.6 Add extract-then-lint, ignore `.extracted/` and `reports/`, and verify generated files remain disposable and never replace Markdown specs as the source of truth.
+- [ ] 1.7 Document prerequisite tooling, isolated database setup, the test command, report location, effective versus main-spec profiles, fixture aliases, and safe cleanup in `acceptance-tests/README.md`.
+- [ ] 1.8 Dry-run the canonical runner, verify composition discovers exactly the current 118 expanded examples from four active capability specs and no archived or superseded scenarios, and reconcile section 2 against actual pending/undefined expressions. Add or split a checkbox for each distinct pending definition; remove duplicates only when one tested definition genuinely covers them.
+- [ ] 1.9 Run and retain the initial failing acceptance baseline before adding business behavior; distinguish expected missing steps/contracts from toolchain, startup, or database failures.
+
+## 2. Step definitions — one task per pending step; each = fails for the right reason → implement → passes → commit
+
+This is a planning inventory of 225 candidate expressions derived from the specifications, not an executed runner report. `{string}` and `{int}` represent parameterized values; tables remain step arguments. Shared expressions are listed once under their first capability. Given/Then balance wording is deliberately distinct because Cucumber ignores keyword differences when matching.
+
+Work one pending definition at a time in a focused scenario, not as a bulk step-writing exercise. Establish the missing step or behavior, implement its fixture/action/assertion adapter, and use focused JUnit red-green-refactor cycles for the smallest necessary Java behavior. Persistence, provider mapping, Strapi envelopes, exact money, quote validation, idempotency, and row-lock ordering must implement the specs and ADRs rather than fabricated HTTP responses or in-memory substitutes for PostgreSQL guarantees. Use fixed clocks, controlled odds, independent connections/barriers, and test-only faults where the scenario requires them. Rerun the focused checks, refactor only on green, update the completed checkbox immediately, and commit before selecting the next pending definition. Any commit still requires explicit user authorization.
+
+The order below follows capability dependencies and scenario occurrence; reuse completed definitions across later scenarios. Reconcile actual matches during task 1.8 rather than creating duplicate or overly broad bindings. Do not edit behavior specs and application/test code in the same uncommitted unit; `tasks.md` updates are zone-neutral.
+
+- [ ] 2.1 f1-event-catalog: `Given the open event {string} has these participants:` — red → green → commit.
+- [ ] 2.2 f1-event-catalog: `When the client lists events` — red → green → commit.
+- [ ] 2.3 f1-event-catalog: `Then the response status is {int}` — red → green → commit.
+- [ ] 2.4 f1-event-catalog: `Then {string} is returned as a flattened event document with its complete driver market` — red → green → commit.
+- [ ] 2.5 f1-event-catalog: `Then each selection has a persisted quote with odds of {int}, {int}, or {int}` — red → green → commit.
+- [ ] 2.6 f1-event-catalog: `Then the response has the header {string} with value {string}` — red → green → commit.
+- [ ] 2.7 f1-event-catalog: `Given {string} has a recorded outcome` — red → green → commit.
+- [ ] 2.8 f1-event-catalog: `Then {string} has betting status {string}` — red → green → commit.
+- [ ] 2.9 f1-event-catalog: `Then its driver market still contains random odds of {int}, {int}, or {int}` — red → green → commit.
+- [ ] 2.10 f1-event-catalog: `Then listing has not changed any user's balance` — red → green → commit.
+- [ ] 2.11 f1-event-catalog: `Given the catalog contains exactly these events:` — red → green → commit.
+- [ ] 2.12 f1-event-catalog: `When the client lists events with the exact filter {string} equal to {string}` — red → green → commit.
+- [ ] 2.13 f1-event-catalog: `Then the matching event count is {int}` — red → green → commit.
+- [ ] 2.14 f1-event-catalog: `Then every returned event matches that exact filter` — red → green → commit.
+- [ ] 2.15 f1-event-catalog: `When the client lists events with session type {string}, year {string}, and country {string}` — red → green → commit.
+- [ ] 2.16 f1-event-catalog: `Then only {string} is returned` — red → green → commit.
+- [ ] 2.17 f1-event-catalog: `Given the catalog contains {int} events` — red → green → commit.
+- [ ] 2.18 f1-event-catalog: `When the client lists events without filters` — red → green → commit.
+- [ ] 2.19 f1-event-catalog: `Then all {int} events are returned` — red → green → commit.
+- [ ] 2.20 f1-event-catalog: `When the client lists events without pagination parameters` — red → green → commit.
+- [ ] 2.21 f1-event-catalog: `Then {int} event documents are returned` — red → green → commit.
+- [ ] 2.22 f1-event-catalog: `Then pagination metadata is:` — red → green → commit.
+- [ ] 2.23 f1-event-catalog: `When the client lists events with page {string} and page size {string}` — red → green → commit.
+- [ ] 2.24 f1-event-catalog: `Then pagination reports effective page {int} and page size {int}` — red → green → commit.
+- [ ] 2.25 f1-event-catalog: `Given {int} events have identical start times and distinct public document IDs` — red → green → commit.
+- [ ] 2.26 f1-event-catalog: `When the client reads all pages with page size {int}` — red → green → commit.
+- [ ] 2.27 f1-event-catalog: `Then all {int} events are returned exactly once in ascending document ID order` — red → green → commit.
+- [ ] 2.28 f1-event-catalog: `Then the response contains an empty data array` — red → green → commit.
+- [ ] 2.29 f1-event-catalog: `Given the catalog has no events for year {int}` — red → green → commit.
+- [ ] 2.30 f1-event-catalog: `Given the event catalog is available` — red → green → commit.
+- [ ] 2.31 f1-event-catalog: `When the client lists events with query {string}` — red → green → commit.
+- [ ] 2.32 f1-event-catalog: `Then a Strapi-style error is returned with status {int}, name {string}, and code {string}` — red → green → commit.
+- [ ] 2.33 f1-event-catalog: `Given {string} is open for betting` — red → green → commit.
+- [ ] 2.34 f1-event-catalog: `Given the current time is {string}` — red → green → commit.
+- [ ] 2.35 f1-event-catalog: `Then each returned quote was issued at {string}` — red → green → commit.
+- [ ] 2.36 f1-event-catalog: `Then each returned quote expires at {string}` — red → green → commit.
+- [ ] 2.37 f1-event-catalog: `Then every user's balance is unchanged` — red → green → commit.
+- [ ] 2.38 f1-event-catalog: `Given the client has an unexpired quote for Max Verstappen in {string}` — red → green → commit.
+- [ ] 2.39 f1-event-catalog: `When the client refreshes the event listing before that quote expires` — red → green → commit.
+- [ ] 2.40 f1-event-catalog: `Then the selection has a new quote document ID` — red → green → commit.
+- [ ] 2.41 f1-event-catalog: `Then the earlier quote remains usable until its own expiry or event closure` — red → green → commit.
+- [ ] 2.42 f1-event-catalog: `Given no external F1 API is reachable` — red → green → commit.
+- [ ] 2.43 f1-event-catalog: `When the service starts with the mock provider` — red → green → commit.
+- [ ] 2.44 f1-event-catalog: `Then events from multiple years, countries, and session types can be listed with complete driver markets` — red → green → commit.
+- [ ] 2.45 f1-event-catalog: `Then the catalog includes finished and unfinished events` — red → green → commit.
+- [ ] 2.46 f1-event-catalog: `Given {string} has known event and participant document IDs and a recorded outcome` — red → green → commit.
+- [ ] 2.47 f1-event-catalog: `When the same provider catalog is imported again` — red → green → commit.
+- [ ] 2.48 f1-event-catalog: `Then the event and participant document IDs are unchanged` — red → green → commit.
+- [ ] 2.49 f1-event-catalog: `Then the event remains closed with the same outcome` — red → green → commit.
+- [ ] 2.50 f1-event-catalog: `Given a contract-test replacement provider supplies normalized sessions and participants` — red → green → commit.
+- [ ] 2.51 f1-event-catalog: `When the client lists events using that provider` — red → green → commit.
+- [ ] 2.52 f1-event-catalog: `Then the response satisfies the same event and driver-market contract` — red → green → commit.
+- [ ] 2.53 f1-event-catalog: `Then bets can reference its application-owned event and participant document IDs` — red → green → commit.
+- [ ] 2.54 f1-event-catalog: `Given {string} is unavailable during event listing` — red → green → commit.
+- [ ] 2.55 f1-event-catalog: `Then no successful quote response is returned` — red → green → commit.
+- [ ] 2.56 single-bet-placement: `Given Alice has {string} EUR` — red → green → commit.
+- [ ] 2.57 single-bet-placement: `Given the finished event {string} has no recorded outcome` — red → green → commit.
+- [ ] 2.58 single-bet-placement: `Given Alice has an unexpired quote at odds {int} for Max Verstappen in that event` — red → green → commit.
+- [ ] 2.59 single-bet-placement: `When Alice places a {string} EUR bet using that quote and key {string}` — red → green → commit.
+- [ ] 2.60 single-bet-placement: `Then a Strapi-style placement receipt is returned with status {int}` — red → green → commit.
+- [ ] 2.61 single-bet-placement: `Then the bet is pending with amount {string}, odds {int}, and no payout` — red → green → commit.
+- [ ] 2.62 single-bet-placement: `Then Alice's balance is {string} EUR` — red → green → commit.
+- [ ] 2.63 single-bet-placement: `Given Alice has {string} EUR and a valid open-event quote` — red → green → commit.
+- [ ] 2.64 single-bet-placement: `When Alice places two {string} EUR bets using that quote and different keys` — red → green → commit.
+- [ ] 2.65 single-bet-placement: `Then two distinct pending bets are accepted` — red → green → commit.
+- [ ] 2.66 single-bet-placement: `Given Alice has {string} EUR and an unexpired odds-2 quote for Max Verstappen` — red → green → commit.
+- [ ] 2.67 single-bet-placement: `Given a listing refresh has issued a new odds-4 quote for the same open event and driver` — red → green → commit.
+- [ ] 2.68 single-bet-placement: `When Alice places {string} EUR using the earlier quote and a fresh key` — red → green → commit.
+- [ ] 2.69 single-bet-placement: `Then the bet's accepted odds are {int} and Alice has {string} EUR` — red → green → commit.
+- [ ] 2.70 single-bet-placement: `When Alice submits amount string {string} using that quote and a fresh key` — red → green → commit.
+- [ ] 2.71 single-bet-placement: `Then Alice has {string} EUR with no new bet or successful receipt` — red → green → commit.
+- [ ] 2.72 single-bet-placement: `Given Alice has {string} EUR and an otherwise valid bet request` — red → green → commit.
+- [ ] 2.73 single-bet-placement: `When the client submits that request with {string}` — red → green → commit.
+- [ ] 2.74 single-bet-placement: `When the client replaces {string} with an unknown well-formed document ID` — red → green → commit.
+- [ ] 2.75 single-bet-placement: `Then no new bet or successful receipt is recorded` — red → green → commit.
+- [ ] 2.76 single-bet-placement: `Given Alice has {string} EUR and a valid quote for Max Verstappen in {string}` — red → green → commit.
+- [ ] 2.77 single-bet-placement: `When Alice attempts to use that quote for {string}` — red → green → commit.
+- [ ] 2.78 single-bet-placement: `Given Alice has {string} EUR and a quote expiring at {string}` — red → green → commit.
+- [ ] 2.79 single-bet-placement: `When Alice's new {string} EUR bet is validated at {string}` — red → green → commit.
+- [ ] 2.80 single-bet-placement: `Given Alice's quote expires at {string}` — red → green → commit.
+- [ ] 2.81 single-bet-placement: `Given her new bet is waiting for competing event work before that time` — red → green → commit.
+- [ ] 2.82 single-bet-placement: `When the bet reaches eligibility validation at {string}` — red → green → commit.
+- [ ] 2.83 single-bet-placement: `Then no stake is debited and no bet is recorded` — red → green → commit.
+- [ ] 2.84 single-bet-placement: `Given Alice has {string} EUR and an unexpired quote for {string}` — red → green → commit.
+- [ ] 2.85 single-bet-placement: `Given that event has a recorded outcome` — red → green → commit.
+- [ ] 2.86 single-bet-placement: `When Alice places a new {string} EUR bet using that quote and a fresh key` — red → green → commit.
+- [ ] 2.87 single-bet-placement: `When Alice places a {string} EUR bet using that quote and a fresh key` — red → green → commit.
+- [ ] 2.88 single-bet-placement: `Given Alice has {string} EUR and a valid quote at odds {int}` — red → green → commit.
+- [ ] 2.89 single-bet-placement: `Given Alice successfully placed {string} EUR with key {string} and has {string} EUR` — red → green → commit.
+- [ ] 2.90 single-bet-placement: `When Alice repeats the same selection and key with amount string {string}` — red → green → commit.
+- [ ] 2.91 single-bet-placement: `Then the original placement response is returned unchanged with status {int}` — red → green → commit.
+- [ ] 2.92 single-bet-placement: `Then Alice still has {string} EUR and only one bet` — red → green → commit.
+- [ ] 2.93 single-bet-placement: `Given Alice has a successful placement receipt for key {string}` — red → green → commit.
+- [ ] 2.94 single-bet-placement: `Given {string} has happened since that placement` — red → green → commit.
+- [ ] 2.95 single-bet-placement: `When Alice repeats the original request with key {string}` — red → green → commit.
+- [ ] 2.96 single-bet-placement: `Then there is no additional bet or balance change` — red → green → commit.
+- [ ] 2.97 single-bet-placement: `When Alice repeats that key with a different {string}` — red → green → commit.
+- [ ] 2.98 single-bet-placement: `Given Alice and Bob each have {string} EUR and the same valid event quote` — red → green → commit.
+- [ ] 2.99 single-bet-placement: `When each places {string} EUR using key {string}` — red → green → commit.
+- [ ] 2.100 single-bet-placement: `Then Alice and Bob each have {string} EUR` — red → green → commit.
+- [ ] 2.101 single-bet-placement: `When two identical {string} EUR requests with key {string} are submitted concurrently` — red → green → commit.
+- [ ] 2.102 single-bet-placement: `Then both return the same original placement response with status {int}` — red → green → commit.
+- [ ] 2.103 single-bet-placement: `Then Alice has {string} EUR and only one bet` — red → green → commit.
+- [ ] 2.104 single-bet-placement: `Given Alice has {string} EUR and valid quotes for two open events` — red → green → commit.
+- [ ] 2.105 single-bet-placement: `When two {string} EUR bets on those different events use the same key concurrently` — red → green → commit.
+- [ ] 2.106 single-bet-placement: `Then exactly one request returns a placement receipt with status {int}` — red → green → commit.
+- [ ] 2.107 single-bet-placement: `Then the other returns status {int} with code {string}` — red → green → commit.
+- [ ] 2.108 single-bet-placement: `Given a test-only fault will interrupt placement after its debit is attempted` — red → green → commit.
+- [ ] 2.109 single-bet-placement: `Given Alice's {string} EUR request with key {string} previously rolled back completely` — red → green → commit.
+- [ ] 2.110 single-bet-placement: `Given she has {string} EUR and the original quote is still valid` — red → green → commit.
+- [ ] 2.111 single-bet-placement: `When Alice repeats that request without the fault` — red → green → commit.
+- [ ] 2.112 single-bet-placement: `Given competing work holds that event beyond the configured access timeout` — red → green → commit.
+- [ ] 2.113 single-bet-placement: `When Alice places {string} EUR using that quote and a fresh key` — red → green → commit.
+- [ ] 2.114 event-settlement: `Given {string} has finished, has no recorded outcome, and has no bets` — red → green → commit.
+- [ ] 2.115 event-settlement: `Given Max Verstappen participates in that event` — red → green → commit.
+- [ ] 2.116 event-settlement: `When the client records Max Verstappen as that event's winner` — red → green → commit.
+- [ ] 2.117 event-settlement: `Then a Strapi-style outcome document is returned with status {int}` — red → green → commit.
+- [ ] 2.118 event-settlement: `Then it reports {int} won bets, {int} lost bets, and total payout {string}` — red → green → commit.
+- [ ] 2.119 event-settlement: `Then new betting on the event is closed` — red → green → commit.
+- [ ] 2.120 event-settlement: `Given an open event ends at {string} and includes Max Verstappen` — red → green → commit.
+- [ ] 2.121 event-settlement: `Then no outcome, bet status, or user balance has changed` — red → green → commit.
+- [ ] 2.122 event-settlement: `Given a finished open event and an otherwise valid outcome request` — red → green → commit.
+- [ ] 2.123 event-settlement: `Given Alice and Bob initially have {string} EUR each` — red → green → commit.
+- [ ] 2.124 event-settlement: `Given these pending bets have been placed on the finished open event {string}:` — red → green → commit.
+- [ ] 2.125 event-settlement: `Then Alice's Max Verstappen bet is won with payout {string}` — red → green → commit.
+- [ ] 2.126 event-settlement: `Then the two Lando Norris bets are lost with payout {string} each` — red → green → commit.
+- [ ] 2.127 event-settlement: `Then Alice has {string} EUR and Bob has {string} EUR` — red → green → commit.
+- [ ] 2.128 event-settlement: `Then the outcome reports {int} won bet, {int} lost bets, and total payout {string}` — red → green → commit.
+- [ ] 2.129 event-settlement: `Given Alice initially has {string} EUR` — red → green → commit.
+- [ ] 2.130 event-settlement: `Given she has placed a {string} EUR winning-selection bet at odds {int} on a finished open event` — red → green → commit.
+- [ ] 2.131 event-settlement: `When the client records that selection as the event winner` — red → green → commit.
+- [ ] 2.132 event-settlement: `Then the bet is won with payout {string}` — red → green → commit.
+- [ ] 2.133 event-settlement: `Given Alice has placed {string} EUR on Max Verstappen at accepted odds {int}` — red → green → commit.
+- [ ] 2.134 event-settlement: `Given a refreshed listing now offers odds {int} for that same event and driver` — red → green → commit.
+- [ ] 2.135 event-settlement: `When the client records Max Verstappen as the finished event's winner` — red → green → commit.
+- [ ] 2.136 event-settlement: `Then Alice's bet is won with payout {string}` — red → green → commit.
+- [ ] 2.137 event-settlement: `Then its accepted odds remain {int}` — red → green → commit.
+- [ ] 2.138 event-settlement: `Given Alice has a pending bet on {string}` — red → green → commit.
+- [ ] 2.139 event-settlement: `Given Bob has a pending bet on the different event {string}` — red → green → commit.
+- [ ] 2.140 event-settlement: `When the client records the winner of the finished event {string}` — red → green → commit.
+- [ ] 2.141 event-settlement: `Then Bob's bet remains pending with no payout` — red → green → commit.
+- [ ] 2.142 event-settlement: `Then Bob's balance is unchanged` — red → green → commit.
+- [ ] 2.143 event-settlement: `Then {string} remains open for betting` — red → green → commit.
+- [ ] 2.144 event-settlement: `Given Alice's {string} EUR bet at odds {int} was won and she has {string} EUR` — red → green → commit.
+- [ ] 2.145 event-settlement: `Given the service {string}` — red → green → commit.
+- [ ] 2.146 event-settlement: `When the client submits the same recorded winner again` — red → green → commit.
+- [ ] 2.147 event-settlement: `Then the original outcome document is returned unchanged with status {int}` — red → green → commit.
+- [ ] 2.148 event-settlement: `Then Alice still has {string} EUR and the bet still has payout {string}` — red → green → commit.
+- [ ] 2.149 event-settlement: `Given Max Verstappen is the recorded winner of {string}` — red → green → commit.
+- [ ] 2.150 event-settlement: `Given all of that event's bets have been resolved` — red → green → commit.
+- [ ] 2.151 event-settlement: `When the client submits Lando Norris as the winner of that event` — red → green → commit.
+- [ ] 2.152 event-settlement: `Then the recorded outcome, bet statuses, and user balances are unchanged` — red → green → commit.
+- [ ] 2.153 event-settlement: `Given Alice initially had {string} EUR and placed a winning {string} EUR bet at odds {int}` — red → green → commit.
+- [ ] 2.154 event-settlement: `Given its finished event has no outcome` — red → green → commit.
+- [ ] 2.155 event-settlement: `When two requests submit the same winner concurrently` — red → green → commit.
+- [ ] 2.156 event-settlement: `Then one request returns status {int} and the other returns status {int} with the same outcome document` — red → green → commit.
+- [ ] 2.157 event-settlement: `Then Alice has {string} EUR and the bet has been paid exactly once` — red → green → commit.
+- [ ] 2.158 event-settlement: `Given Alice placed {string} EUR on Max Verstappen at odds {int} in a finished open event` — red → green → commit.
+- [ ] 2.159 event-settlement: `Given Bob placed {string} EUR on Lando Norris at odds {int} in that event` — red → green → commit.
+- [ ] 2.160 event-settlement: `When those two drivers are submitted as conflicting winners concurrently` — red → green → commit.
+- [ ] 2.161 event-settlement: `Then exactly one request returns status {int} and the other returns status {int} with code {string}` — red → green → commit.
+- [ ] 2.162 event-settlement: `Then all bets agree with the one recorded winner` — red → green → commit.
+- [ ] 2.163 event-settlement: `Then the combined balance of Alice and Bob is {string} EUR` — red → green → commit.
+- [ ] 2.164 event-settlement: `Given Alice has {string} EUR and a valid odds-3 quote for Max Verstappen in a finished open event` — red → green → commit.
+- [ ] 2.165 event-settlement: `When her {string} EUR bet and that winning outcome compete and placement is accepted first` — red → green → commit.
+- [ ] 2.166 event-settlement: `Then placement and outcome each return status {int}` — red → green → commit.
+- [ ] 2.167 event-settlement: `Then her bet is won with payout {string}` — red → green → commit.
+- [ ] 2.168 event-settlement: `Then Alice has {string} EUR with no pending bet on that event` — red → green → commit.
+- [ ] 2.169 event-settlement: `Given Alice has {string} EUR and a valid quote for a finished open event` — red → green → commit.
+- [ ] 2.170 event-settlement: `When a new {string} EUR bet and that event's outcome compete and the outcome is recorded first` — red → green → commit.
+- [ ] 2.171 event-settlement: `Then outcome recording returns status {int}` — red → green → commit.
+- [ ] 2.172 event-settlement: `Then placement returns status {int} with code {string}` — red → green → commit.
+- [ ] 2.173 event-settlement: `Then Alice has {string} EUR with no new bet` — red → green → commit.
+- [ ] 2.174 event-settlement: `Given a finished open event has pending winning bets for Alice and Bob` — red → green → commit.
+- [ ] 2.175 event-settlement: `Given a test-only fault will interrupt settlement after the first credit is attempted` — red → green → commit.
+- [ ] 2.176 event-settlement: `When the client records the winning driver` — red → green → commit.
+- [ ] 2.177 event-settlement: `Then the event still has no outcome, all its bets are pending, and both balances are unchanged` — red → green → commit.
+- [ ] 2.178 event-settlement: `Given an earlier outcome request for that finished event rolled back completely` — red → green → commit.
+- [ ] 2.179 event-settlement: `When the client repeats the same winner without the fault` — red → green → commit.
+- [ ] 2.180 event-settlement: `Given Alice has {string} EUR and a pending winning bet with payout {string}` — red → green → commit.
+- [ ] 2.181 event-settlement: `Given that bet's finished event has no outcome` — red → green → commit.
+- [ ] 2.182 event-settlement: `When the client records its winning driver` — red → green → commit.
+- [ ] 2.183 event-settlement: `Then the event still has no outcome, its bets are pending, and all balances are unchanged` — red → green → commit.
+- [ ] 2.184 event-settlement: `Given a finished open event has pending bets` — red → green → commit.
+- [ ] 2.185 event-settlement: `When the client records a participating winning driver` — red → green → commit.
+- [ ] 2.186 user-balances: `Given a fresh application database` — red → green → commit.
+- [ ] 2.187 user-balances: `When the service completes its initial startup` — red → green → commit.
+- [ ] 2.188 user-balances: `Then each documented pre-registered user has {string} EUR` — red → green → commit.
+- [ ] 2.189 user-balances: `Then each has one stable public user document ID` — red → green → commit.
+- [ ] 2.190 user-balances: `Given Alice started with {string} EUR and placed a valid {string} EUR bet` — red → green → commit.
+- [ ] 2.191 user-balances: `When the service restarts against the same database` — red → green → commit.
+- [ ] 2.192 user-balances: `Then Alice still has {string} EUR under the same user document ID` — red → green → commit.
+- [ ] 2.193 user-balances: `Then her bet and successful placement receipt still exist unchanged` — red → green → commit.
+- [ ] 2.194 user-balances: `Given Alice started with {string} EUR and won a {string} EUR bet at odds {int}` — red → green → commit.
+- [ ] 2.195 user-balances: `When the service restarts and catalog initialization runs again` — red → green → commit.
+- [ ] 2.196 user-balances: `Then the bet's payout remains {string} with its outcome preserved` — red → green → commit.
+- [ ] 2.197 user-balances: `Given a valid open-event quote and an unknown well-formed user document ID` — red → green → commit.
+- [ ] 2.198 user-balances: `When that unknown user attempts a {string} EUR bet` — red → green → commit.
+- [ ] 2.199 user-balances: `Then no user is created or credited` — red → green → commit.
+- [ ] 2.200 user-balances: `Then every existing user's balance is unchanged` — red → green → commit.
+- [ ] 2.201 user-balances: `When she places three {string} EUR bets with distinct keys` — red → green → commit.
+- [ ] 2.202 user-balances: `Then all three bets are accepted` — red → green → commit.
+- [ ] 2.203 user-balances: `Then Alice has exactly {string} EUR` — red → green → commit.
+- [ ] 2.204 user-balances: `Given Alice started with {string} EUR and placed a {string} EUR bet` — red → green → commit.
+- [ ] 2.205 user-balances: `When another participating driver wins that finished event` — red → green → commit.
+- [ ] 2.206 user-balances: `Then Alice's bet is lost with payout {string}` — red → green → commit.
+- [ ] 2.207 user-balances: `Then Alice still has {string} EUR` — red → green → commit.
+- [ ] 2.208 user-balances: `Given Alice has {string} EUR and valid quotes for {string}` — red → green → commit.
+- [ ] 2.209 user-balances: `When she submits two {string} EUR bets with different keys concurrently` — red → green → commit.
+- [ ] 2.210 user-balances: `Then exactly one bet is accepted with status {int}` — red → green → commit.
+- [ ] 2.211 user-balances: `Then Alice has {string} EUR and only one new bet` — red → green → commit.
+- [ ] 2.212 user-balances: `Given each placed a winning {string} EUR bet at odds {int} on one finished open event` — red → green → commit.
+- [ ] 2.213 user-balances: `Given each placed a winning {string} EUR bet at odds {int} on another finished open event` — red → green → commit.
+- [ ] 2.214 user-balances: `When the winning outcomes for both events are recorded concurrently` — red → green → commit.
+- [ ] 2.215 user-balances: `Then both outcomes succeed with status {int}` — red → green → commit.
+- [ ] 2.216 user-balances: `Then all four bets are won with exactly one payout each` — red → green → commit.
+- [ ] 2.217 user-balances: `Given Alice started with {string} EUR and placed a winning {string} EUR bet at odds {int} on a finished open event` — red → green → commit.
+- [ ] 2.218 user-balances: `Given Alice has a valid quote for a different open event` — red → green → commit.
+- [ ] 2.219 user-balances: `When its {string} EUR winning payout and a new {string} EUR bet on the other event are processed concurrently` — red → green → commit.
+- [ ] 2.220 user-balances: `Then both operations succeed` — red → green → commit.
+- [ ] 2.221 user-balances: `Then the original bet is won and the new bet is pending` — red → green → commit.
+- [ ] 2.222 user-balances: `Given the application API contract is available` — red → green → commit.
+- [ ] 2.223 user-balances: `When the client inspects its business operations` — red → green → commit.
+- [ ] 2.224 user-balances: `Then it contains exactly:` — red → green → commit.
+- [ ] 2.225 user-balances: `Then it contains no registration, deposit, withdrawal, balance, history, or result-correction operation` — red → green → commit.
+
+## 3. Completion
+
+- [ ] 3.1 Run the full effective acceptance suite: all current 118 expanded examples pass, zero pending/undefined/ambiguous steps, and an HTML report is generated. Reconcile counts explicitly if a separately approved spec change alters the inventory.
+- [ ] 3.2 Run JUnit domain and PostgreSQL/Testcontainers integration tests, including exact monetary boundaries, provider-adapter contracts, all migration constraints, duplicate/conflicting commands, both placement/settlement race orders, shared-user updates across events, and injected rollback/timeout failures.
+- [ ] 3.3 Verify a clean database receives each €100 gift once and a restarted application preserves users, balances, public catalog IDs, accepted odds, successful receipts, and outcomes without requiring external API access.
+- [ ] 3.4 Publish and validate the concrete OpenAPI contract and sample Strapi-style requests/responses for exactly the three business operations; document seeded user IDs, canonical filter values, five-minute quotes, retry semantics, the trusted-input model, and explicit non-goals.
+- [ ] 3.5 Finish the pinned Docker build and Compose workflow with persistent development storage; verify fresh startup, restart, and documented commands without deleting developer volumes or mixing test and development databases.
+- [ ] 3.6 Rerun spec extraction/linting, verify effective/main-spec composition and archive exclusion, and run `openspec validate build-f1-betting-backend --type change --strict` after any approved behavior-spec edits.
+- [ ] 3.7 Confirm every checkbox matches verified work, then request implementation verification/review. Do not implement unrequested registration, deposit/withdrawal, balance/history, live-provider, or result-correction features.
+- [ ] 3.8 Before any later archive, obtain explicit authorization, ensure implementation has reached `main`, run from `main`, sync specs as required by project policy, and verify that the effective acceptance suite remains green; do not archive automatically as part of implementation.

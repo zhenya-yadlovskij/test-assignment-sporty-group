@@ -88,7 +88,7 @@ Given Alice initially has "100.00" EUR
 And she has placed a "<stake>" EUR winning-selection bet at odds <odds> on a finished open event
 When the client records that selection as the event winner
 Then the bet is won with payout "<payout>"
-And Alice has "<balance>" EUR
+And Alice's balance is "<balance>" EUR
 
 Examples:
   | stake | odds | payout | balance |

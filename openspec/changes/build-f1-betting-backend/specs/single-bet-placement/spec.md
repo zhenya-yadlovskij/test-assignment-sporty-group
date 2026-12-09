@@ -21,7 +21,7 @@ And Alice has an unexpired quote at odds 3 for Max Verstappen in that event
 When Alice places a "10.00" EUR bet using that quote and key "bet-1"
 Then a Strapi-style placement receipt is returned with status 201
 And the bet is pending with amount "10.00", odds 3, and no payout
-And Alice has "90.00" EUR
+And Alice's balance is "90.00" EUR
 ```
 
 #### Scenario: Accept a stake equal to the full balance
@@ -30,7 +30,7 @@ And Alice has "90.00" EUR
 Given Alice has "100.00" EUR and a valid open-event quote
 When Alice places a "100.00" EUR bet using that quote and key "all-funds"
 Then a Strapi-style placement receipt is returned with status 201
-And Alice has "0.00" EUR
+And Alice's balance is "0.00" EUR
 ```
 
 #### Scenario: Reuse an unexpired quote for separate bets
@@ -39,7 +39,7 @@ And Alice has "0.00" EUR
 Given Alice has "100.00" EUR and a valid open-event quote
 When Alice places two "10.00" EUR bets using that quote and different keys
 Then two distinct pending bets are accepted
-And Alice has "80.00" EUR
+And Alice's balance is "80.00" EUR
 ```
 
 #### Scenario: Accept an earlier quote after a listing refresh
@@ -136,7 +136,7 @@ A new placement SHALL require the validation time to be strictly earlier than qu
 Given Alice has "100.00" EUR and a quote expiring at "2026-12-09T12:05:00.000000Z"
 When Alice's new "10.00" EUR bet is validated at "2026-12-09T12:04:59.999999Z"
 Then a Strapi-style placement receipt is returned with status 201
-And Alice has "90.00" EUR
+And Alice's balance is "90.00" EUR
 ```
 
 #### Scenario Outline: Reject quotes at and after the expiry boundary
